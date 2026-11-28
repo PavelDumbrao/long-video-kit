@@ -68,7 +68,8 @@
 | Ключ в `.env` | Где взять | Нужен для |
 |---|---|---|
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | elevenlabs.io → Profile → API Keys; Voice ID в разделе Voices | голос, распознавание речи, смена голоса аватара |
-| `KIE_AI_API_KEY` | kie.ai → API Key (пополнить на 5-10 $) | только аватар (есть шлюзы дешевле, см. `references/avatar.md`) |
+| `YICIYUANG_API_KEY` (по умолчанию) или `SCAPI_KEY` | кабинет newapi.yiciyuang.com или api.scapi.net (их проходили в уроках клуба, оплата в юанях) | только аватар; Yiciyuang самый выгодный, ~0,75 ¥ за 10 с |
+| `KIE_AI_API_KEY`, запасной | kie.ai → API Key (оплата картой, ~0,5 $ за 10 с) | аватар, если нет Yiciyuang и SCAPI |
 | `HF_TOKEN` (право write), по желанию | huggingface.co → Settings → Access Tokens; для Jobs нужен PRO (9 $ в месяц) | только ускорение рендера в облаке; без него рендер идёт на компьютере |
 
 Запиши ответы в `work/STATUS.md`. Дальше выбери вариант по таблице в `skills/long-video-studio/SKILL.md` и иди по его шагам.

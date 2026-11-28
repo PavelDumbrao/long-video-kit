@@ -30,7 +30,10 @@ if el:
         print("        ключ не принят:", e)
 row("ELEVENLABS_VOICE_ID", bool(os.environ.get("ELEVENLABS_VOICE_ID")), "голос для озвучки")
 kie = os.environ.get("KIE_AI_API_KEY")
-row("KIE_AI_API_KEY (нужен только для аватара)", bool(kie))
+print("Аватар (хватит одного ключа; по умолчанию Yiciyuang):")
+for k in ("YICIYUANG_API_KEY", "SCAPI_KEY"):
+    print(("  есть " if os.environ.get(k) else "  нет  ") + k)
+print(("  есть " if kie else "  нет  ") + "KIE_AI_API_KEY (запасной)")
 if kie:
     try:
         c = http_json("https://api.kie.ai/api/v1/chat/credit", headers={"Authorization": "Bearer " + kie})
@@ -38,6 +41,6 @@ if kie:
     except SystemExit as e:
         print("        ключ не принят:", e)
 print("По желанию (без них всё работает):")
-for k, why in (("HF_TOKEN", "ускорение рендера на Hugging Face"), ("SCAPI_KEY", "аватар через SCAPI"), ("YICIYUANG_API_KEY", "аватар через Yiciyuang")):
+for k, why in (("HF_TOKEN", "ускорение рендера на Hugging Face"),):
     print(("  есть " if os.environ.get(k) else "  нет  ") + k + f"  ({why})")
 print("\nИтог:", "всё на месте" if ok else "есть пропуски, см. строки с --")
