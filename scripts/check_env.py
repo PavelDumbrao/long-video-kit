@@ -37,5 +37,7 @@ if kie:
         print(f"        кредитов kie.ai: {c.get('data')}")
     except SystemExit as e:
         print("        ключ не принят:", e)
-row("HF_TOKEN (нужен только для облачного рендера)", bool(os.environ.get("HF_TOKEN")))
+print("По желанию (без них всё работает):")
+for k, why in (("HF_TOKEN", "ускорение рендера на Hugging Face"), ("SCAPI_KEY", "аватар через SCAPI"), ("YICIYUANG_API_KEY", "аватар через Yiciyuang")):
+    print(("  есть " if os.environ.get(k) else "  нет  ") + k + f"  ({why})")
 print("\nИтог:", "всё на месте" if ok else "есть пропуски, см. строки с --")
