@@ -75,5 +75,5 @@ KIT=<полный путь к папке long-video-kit>  ← агент впи�
 - Не выдумывать: если шаг не прошёл проверку, так и сказать.
 
 ## Файлы
-`scripts/`: `check_env.py`, `tts.py`, `stt.py`, `omni.py`, `sts.py`, `frames_05s.py`, `finish.sh`, `hf_render.py` (+ `hf_chunk.py`).
+`scripts/`: `check_env.py`, `tts.py`, `stt.py`, `omni.py`, `sts.py`, `fix_word.py`, `frames_05s.py`, `finish.sh`, `hf_render.py` (+ `hf_chunk.py`).
 `templates/long/`: `build_long.py`, `tpl_long.html`, `scenes/example.html`. `templates/cover/make_cover.py`: обложка. `templates/test_build.sh`: самопроверка шаблона без ключей.
