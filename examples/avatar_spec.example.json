@@ -1,0 +1,21 @@
+{
+  "image": "../refs/portrait.jpg",
+  "aspect_ratio": "16:9",
+  "tasks": {
+    "hook": {
+      "line": "Забанили Claude? Окей, без паники. Сейчас расскажу, что делать и чего делать точно нельзя.",
+      "duration": 10,
+      "mood": "serious at first, then calm, confident and reassuring"
+    },
+    "mid": {
+      "line": "А теперь самое важное. Вот ошибка, которую делают почти все новички.",
+      "duration": 8,
+      "mood": "focused and energetic"
+    },
+    "cta": {
+      "line": "Напиши в комментариях слово ии, и я пришлю тебе гайды. Подписывайся, здесь только польза.",
+      "duration": 10,
+      "mood": "warm, friendly and energetic"
+    }
+  }
+}

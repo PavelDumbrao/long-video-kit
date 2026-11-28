@@ -1,0 +1,25 @@
+<!-- Пример графики для двух глав. Каждая сцена: div.scn; элементы с классом pop появляются по словам.
+     Правила: время только через at('слово'); каждая сцена живёт от начала до конца своей главы (CH[n].s … CH[n].e);
+     текст не меньше 40 px, на экране одна мысль; без длинных тире; цен и дат не рисовать (ролик живёт долго). -->
+<div class="scn" id="s1"><div class="zone">
+  <div class="label pop" id="s1a">глава 1</div>
+  <div class="big pop" id="s1b">ИИ-агент делает <span class="y">рутину</span> за тебя</div>
+  <div class="grid" style="margin-top:20px">
+    <div class="card yb pop" id="s1c"><div class="txt">пишет <b class="y">сценарий</b></div></div>
+    <div class="card pop" id="s1d"><div class="txt">озвучивает <b class="y">голосом</b></div></div>
+    <div class="card gb pop" id="s1e"><div class="txt">собирает <b class="g">видео</b></div></div>
+  </div>
+</div></div>
+<div class="scn" id="s2"><div class="zone">
+  <div class="row pop" id="s2a"><div class="num">1</div>тема и бриф</div>
+  <div class="row pop" id="s2b"><div class="num">2</div>голос с таймингами</div>
+  <div class="row pop" id="s2c"><div class="num">3</div>графика по словам</div>
+  <div class="pop" id="s2d" style="margin-top:20px"><span class="stamp">БЕЗ МОНТАЖЁРА</span></div>
+</div></div>
+<!--JS-->
+scene("#s1", CH[1].s, CH[1].e);
+pop("#s1a", CH[1].s + 0.05); pop("#s1b", CH[1].s + 0.3);
+pop("#s1c", at("сценарий")); pop("#s1d", at("голосом")); pop("#s1e", at("видео"));
+scene("#s2", CH[2].s, CH[2].e);
+pop("#s2a", CH[2].s + 0.1); pop("#s2b", at("таймингами")); pop("#s2c", at("графика"));
+pop("#s2d", at("монтажёра"), { sc: 1.5, y: 0, rot: -18, rot2: 0, d: 0.25, ease: "power4.out" });

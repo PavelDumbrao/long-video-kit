@@ -1,0 +1,13 @@
+{
+  "slug": "ban-1",
+  "topic": "БАН В CLAUDE",
+  "scenes": "scenes.html",
+  "src": "../../final.mp4",
+  "words": "../../film_words.json",
+  "start": 95.4,
+  "end": 141.2,
+  "offset": 0,
+  "keep": [[0, 41], [55, 98]],
+  "intro": {"video": "../avatar/results_final/hook_ban.mp4", "audio": "../avatar/results_final/hook_ban.mp4", "words": "../avatar/hook_ban_words.json"},
+  "outro": {"video": "../avatar/results_final/cta.mp4", "audio": "../avatar/results_final/cta.mp4", "words": "../avatar/cta_words.json"}
+}

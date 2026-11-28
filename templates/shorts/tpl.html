@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1080, height=1920">
+<title>Shorts</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@@FONTS@@
+html,body{margin:0;padding:0;background:#111216}
+#main{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111216;font-family:'Onest',sans-serif}
+#bg{position:absolute;inset:0;background:
+  radial-gradient(900px 700px at 85% 8%,rgba(255,200,61,.16),rgba(255,200,61,0) 70%),
+  radial-gradient(800px 800px at 0% 100%,rgba(61,220,151,.07),rgba(61,220,151,0) 70%),
+  linear-gradient(rgba(255,255,255,.025) 2px,transparent 2px) 0 0/90px 90px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 2px,transparent 2px) 0 0/90px 90px,#111216}
+.face{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+#facegrad{position:absolute;left:0;right:0;bottom:0;height:900px;opacity:0;
+  background:linear-gradient(180deg,rgba(10,10,12,0) 0%,rgba(10,10,12,.55) 45%,rgba(10,10,12,.85) 100%)}
+.scn{position:absolute;inset:0;opacity:0}
+.pop{opacity:0}
+.zone{position:absolute;left:56px;right:56px;top:340px;height:970px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.label{font:700 46px/1 'JetBrains Mono',monospace;color:#FFC83D;letter-spacing:.06em;text-transform:uppercase}
+.big{font:900 88px/1.08 'Unbounded',sans-serif;color:#fff}
+.mid{font:900 68px/1.12 'Unbounded',sans-serif;color:#fff}
+.txt{font:700 60px/1.2 'Onest',sans-serif;color:#E9E7E1}
+.card{background:#1A1C23;border:3px solid #2B2E39;border-radius:40px;padding:40px 44px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.card.yb{border-color:#FFC83D}.card.rb{border-color:#FF5050}.card.gb{border-color:#3DDC97}
+.row{display:flex;align-items:center;gap:30px;font:800 68px/1.12 'Onest',sans-serif;color:#F4F2EC}
+.num{width:104px;height:104px;border-radius:30px;background:#FFC83D;color:#111216;font:900 54px/1 'Unbounded',sans-serif;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.num.r{background:#FF5050;color:#fff}.num.g{background:#3DDC97}
+.chip{display:inline-block;padding:20px 32px;border-radius:24px;font:800 50px/1.15 'Onest',sans-serif}
+.chip.y{background:#FFC83D;color:#111216}.chip.r{background:#FF5050;color:#fff}.chip.g{background:#3DDC97;color:#0B1F17}
+.chip.d{background:#232631;color:#F4F2EC;border:3px solid #3A3E4C}
+.stamp{display:inline-block;padding:16px 34px;border:8px solid #FF5050;border-radius:24px;color:#FF5050;
+  font:900 74px/1 'Unbounded',sans-serif;transform:rotate(-7deg)}
+.y{color:#FFC83D}.r{color:#FF5050}.g{color:#3DDC97}.w{color:#fff}
+#topic{position:absolute;left:56px;top:258px;opacity:0;font:700 34px/1 'JetBrains Mono',monospace;color:#FFC83D;
+  padding:14px 22px;border:3px solid rgba(255,200,61,.55);border-radius:16px;background:rgba(17,18,22,.75);letter-spacing:.04em}
+.cg{position:absolute;left:20px;right:20px;top:1362px;text-align:center;white-space:nowrap;opacity:0;
+  font:900 74px/1.1 'Onest',sans-serif;color:#fff;-webkit-text-stroke:14px #0B0B0D;paint-order:stroke fill}
+#cta{position:absolute;left:56px;right:56px;top:1075px;opacity:0;display:flex;flex-direction:column;align-items:center;gap:26px}
+</style></head>
+<body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="@@TOTAL@@" data-width="1080" data-height="1920" data-fps="30">
+  <div id="bg"></div>
+  <video class="clip face" id="intro" src="assets/intro.mp4" data-start="0" data-duration="@@I@@" data-media-start="0" data-track-index="1" muted playsinline></video>
+  <video class="clip face" id="outro" src="assets/outro.mp4" data-start="@@O0@@" data-duration="@@OD@@" data-media-start="0" data-track-index="1" muted playsinline></video>
+  <div id="facegrad"></div>
+  @@SCENES@@
+  <div id="topic">@@TOPIC@@</div>
+  @@CAPS@@
+  <div id="cta"><div class="card yb pop" id="cta1" style="text-align:center;padding:36px 40px;background:rgba(17,18,22,.88)"><div class="mid" style="font-size:66px">Напиши <span class="y">«ИИ»</span><br>в комментариях</div><div class="txt" style="margin-top:14px">пришлю гайды</div></div><div class="pop" id="cta2"><span class="chip y" style="font-size:48px">Подписывайся: только польза</span></div></div>
+  <audio id="vo" class="clip" src="assets/voice.m4a" data-start="0" data-duration="@@TOTAL@@" data-track-index="2" data-volume="1"></audio>
+</div>
+<script>
+const W = @@W@@, HW = @@HW@@, OW = @@OW@@, CAPS = @@CAPS_JS@@;
+const I = @@I@@, L0 = @@L0@@, LAST = @@LAST@@, O0 = @@O0@@, TOTAL = @@TOTAL@@;
+const tl = gsap.timeline({ paused: true });
+function find(arr, n, k) { const a = arr.filter((x) => x.n === n); if (!a[k || 0]) throw new Error("нет слова " + n + " #" + (k || 0)); return a[k || 0]; }
+const at = (n, k) => find(W, n, k).s, atE = (n, k) => find(W, n, k).e;
+const hat = (n, k) => find(HW, n, k).s, oat = (n, k) => find(OW, n, k).s;
+function pop(sel, t, o) { o = o || {};
+  tl.fromTo(sel, { opacity: 0, y: o.y === undefined ? 44 : o.y, scale: o.sc || 0.94, rotate: o.rot || 0 },
+    { opacity: 1, y: 0, scale: 1, rotate: o.rot2 || 0, duration: o.d || 0.3, ease: o.ease || "back.out(1.7)", immediateRender: false }, t); }
+function scene(sel, a, b) { tl.set(sel, { opacity: 0 }, 0); tl.set(sel, { opacity: 1 }, a); tl.set(sel, { opacity: 0 }, b); }
+function shake(sel, t) { tl.to(sel, { keyframes: { x: [0, -14, 12, -8, 6, 0] }, duration: 0.35, ease: "none" }, t); }
+// затемнение низа под аватаром
+tl.set("#facegrad", { opacity: 1 }, 0); tl.set("#facegrad", { opacity: 0 }, L0); tl.set("#facegrad", { opacity: 1 }, O0);
+// чип темы только на уроке
+tl.set("#topic", { opacity: 0 }, 0); tl.set("#topic", { opacity: 1 }, L0); tl.set("#topic", { opacity: 0 }, O0);
+// субтитры
+CAPS.forEach((c) => {
+  tl.set("#" + c.id, { opacity: 1 }, c.s); tl.set("#" + c.id, { opacity: 0 }, c.e);
+  c.w.forEach((t, k) => {
+    const id = "#cw" + c.id.slice(2) + "_" + k;
+    tl.set(id, { color: "#fff" }, 0); tl.set(id, { color: "#FFC83D" }, t);
+    tl.set(id, { color: "#fff" }, k + 1 < c.w.length ? c.w[k + 1] : c.e);
+  });
+});
+// призыв на аутро
+tl.set("#cta", { opacity: 0 }, 0); tl.set("#cta", { opacity: 1 }, O0);
+const oatSafe = (n, d) => { try { return oat(n); } catch (e) { return d; } };
+pop("#cta1", O0 + 0.15, { y: 60 }); shake("#cta1", oatSafe("ии", O0 + 1.5) + 0.05);
+pop("#cta2", oatSafe("подписывайся", O0 + 3.5));
+@@SCENES_JS@@
+tl.set({}, {}, TOTAL);
+window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body></html>

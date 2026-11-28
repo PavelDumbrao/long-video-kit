@@ -1,0 +1,14 @@
+{
+  "title": "Что делать, если забанили Claude",
+  "voice": "voice/voice.wav",
+  "words": "voice/words.json",
+  "chapters": "voice/chapters.json",
+  "scenes": "scenes.html",
+  "blocks": [
+    {"avatar": "avatar/hook_final.mp4", "words": "avatar/hook_words.json"},
+    {"voice": [1, 3]},
+    {"avatar": "avatar/mid_final.mp4", "words": "avatar/mid_words.json"},
+    {"voice": [4, 6]},
+    {"avatar": "avatar/cta_final.mp4", "words": "avatar/cta_words.json"}
+  ]
+}

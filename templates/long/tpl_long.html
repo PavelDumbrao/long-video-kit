@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080">
+<title>Long video</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@@FONTS@@
+html,body{margin:0;padding:0;background:#111216}
+#main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#111216;font-family:'Onest',sans-serif}
+#bg{position:absolute;inset:0;background:
+  radial-gradient(1100px 700px at 88% 0%,rgba(255,200,61,.14),rgba(255,200,61,0) 70%),
+  radial-gradient(900px 900px at 0% 100%,rgba(61,220,151,.07),rgba(61,220,151,0) 70%),
+  linear-gradient(rgba(255,255,255,.025) 2px,transparent 2px) 0 0/80px 80px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 2px,transparent 2px) 0 0/80px 80px,#111216}
+.face{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.scn{position:absolute;inset:0;opacity:0}
+.pop{opacity:0}
+/* рабочая зона графики: между чипом темы сверху и субтитрами снизу */
+.zone{position:absolute;left:120px;right:120px;top:150px;height:700px;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.label{font:700 34px/1 'JetBrains Mono',monospace;color:#FFC83D;letter-spacing:.06em;text-transform:uppercase}
+.big{font:900 84px/1.08 'Unbounded',sans-serif;color:#fff}
+.mid{font:900 60px/1.12 'Unbounded',sans-serif;color:#fff}
+.txt{font:700 46px/1.25 'Onest',sans-serif;color:#E9E7E1}
+.card{background:#1A1C23;border:3px solid #2B2E39;border-radius:32px;padding:34px 40px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.card.yb{border-color:#FFC83D}.card.rb{border-color:#FF5050}.card.gb{border-color:#3DDC97}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.row{display:flex;align-items:center;gap:26px;font:800 56px/1.12 'Onest',sans-serif;color:#F4F2EC}
+.num{width:88px;height:88px;border-radius:26px;background:#FFC83D;color:#111216;font:900 46px/1 'Unbounded',sans-serif;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.chip{display:inline-block;padding:16px 28px;border-radius:20px;font:800 40px/1.15 'Onest',sans-serif}
+.chip.y{background:#FFC83D;color:#111216}.chip.r{background:#FF5050;color:#fff}.chip.g{background:#3DDC97;color:#0B1F17}
+.chip.d{background:#232631;color:#F4F2EC;border:3px solid #3A3E4C}
+.stamp{display:inline-block;padding:14px 30px;border:7px solid #FF5050;border-radius:20px;color:#FF5050;font:900 64px/1 'Unbounded',sans-serif;transform:rotate(-6deg)}
+.y{color:#FFC83D}.r{color:#FF5050}.g{color:#3DDC97}.w{color:#fff}
+#topic{position:absolute;left:120px;top:50px;opacity:0;font:700 28px/1 'JetBrains Mono',monospace;color:#FFC83D;
+  padding:12px 20px;border:3px solid rgba(255,200,61,.55);border-radius:14px;background:rgba(17,18,22,.75);letter-spacing:.04em}
+#chap{position:absolute;right:120px;top:50px;opacity:0;font:700 28px/1 'Onest',sans-serif;color:#B9B6AE;padding:12px 0}
+.cg{position:absolute;left:60px;right:60px;top:905px;text-align:center;white-space:nowrap;opacity:0;
+  font:900 64px/1.1 'Onest',sans-serif;color:#fff;-webkit-text-stroke:12px #0B0B0D;paint-order:stroke fill}
+.chcard{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;justify-content:center;padding-left:160px;gap:24px}
+</style></head>
+<body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="@@TOTAL@@" data-width="1920" data-height="1080" data-fps="30">
+  <div id="bg"></div>
+  @@VIDEOS@@
+  @@SCENES@@
+  <div id="topic">@@TITLE@@</div>
+  <div id="chap"></div>
+  @@CAPS@@
+  <audio id="vo" class="clip" src="assets/voice.m4a" data-start="0" data-duration="@@TOTAL@@" data-track-index="2" data-volume="1"></audio>
+</div>
+<script>
+const W = @@W@@, CH = @@CH@@, CAPS = @@CAPS_JS@@, FACES = @@FACES@@, TOTAL = @@TOTAL@@;
+const tl = gsap.timeline({ paused: true });
+function find(n, k) { n = n.toLowerCase().replace(/ё/g, "е").replace(/[«»—–\-.,?!:;…"'()\s]/g, "");
+  const a = W.filter((x) => x.n === n); if (!a[k || 0]) throw new Error("нет слова " + n + " #" + (k || 0)); return a[k || 0]; }
+const at = (n, k) => find(n, k).s, atE = (n, k) => find(n, k).e;
+function pop(sel, t, o) { o = o || {};
+  tl.fromTo(sel, { opacity: 0, y: o.y === undefined ? 40 : o.y, scale: o.sc || 0.94, rotate: o.rot || 0 },
+    { opacity: 1, y: 0, scale: 1, rotate: o.rot2 || 0, duration: o.d || 0.3, ease: o.ease || "back.out(1.7)", immediateRender: false }, t); }
+function scene(sel, a, b) { tl.set(sel, { opacity: 0 }, 0); tl.set(sel, { opacity: 1 }, a); tl.set(sel, { opacity: 0 }, b); }
+function shake(sel, t) { tl.to(sel, { keyframes: { x: [0, -12, 10, -6, 4, 0] }, duration: 0.35, ease: "none" }, t); }
+// чип темы и номер главы: только когда нет лица
+tl.set(["#topic", "#chap"], { opacity: 0 }, 0);
+Object.keys(CH).forEach((n) => { const c = CH[n];
+  tl.set("#chap", { opacity: 1, textContent: "Глава " + n + " · " + c.title }, c.s); tl.set("#topic", { opacity: 1 }, c.s); });
+FACES.forEach(([a, b]) => { tl.set(["#topic", "#chap"], { opacity: 0 }, a); });
+// субтитры: группа 1-3 слова, текущее слово подсвечено
+CAPS.forEach((c) => {
+  tl.set("#" + c.id, { opacity: 1 }, c.s); tl.set("#" + c.id, { opacity: 0 }, c.e);
+  c.w.forEach((t, k) => { const id = "#cw" + c.id.slice(2) + "_" + k;
+    tl.set(id, { color: "#fff" }, 0); tl.set(id, { color: "#FFC83D" }, t); tl.set(id, { color: "#fff" }, k + 1 < c.w.length ? c.w[k + 1] : c.e); });
+});
+@@SCENES_JS@@
+tl.set({}, {}, TOTAL);
+window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body></html>
