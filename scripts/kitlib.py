@@ -1,6 +1,6 @@
 """Общие функции набора: ключи из .env, запросы, длительность, нормализация слов.
 Ключи читаются из переменных окружения или из файла .env в корне набора. Значения ключей никогда не печатаются."""
-import json, os, re, subprocess, sys, urllib.request, urllib.error
+import json, os, re, subprocess, sys, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,11 +27,16 @@ def http_json(url, body=None, headers=None, method=None, timeout=180):
     h = {"Content-Type": "application/json"} if body is not None else {}
     h.update(headers or {})
     req = urllib.request.Request(url, data=data, headers=h, method=method or ("POST" if data else "GET"))
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"HTTP {e.code} {url.split('?')[0]}: {e.read()[:400].decode(errors='replace')}")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            sys.exit(f"HTTP {e.code} {url.split('?')[0]}: {e.read()[:400].decode(errors='replace')}")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # обрыв сети: повторить
+            if attempt == 2:
+                sys.exit(f"Сеть: {e} ({url.split('?')[0]})")
+            time.sleep(5 * (attempt + 1))
 
 
 def multipart(url, fields, files, headers=None, timeout=600):
@@ -46,11 +51,16 @@ def multipart(url, fields, files, headers=None, timeout=600):
     h = {"Content-Type": f"multipart/form-data; boundary={b}"}
     h.update(headers or {})
     req = urllib.request.Request(url, data=b"".join(parts), headers=h, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # обрыв сети: повторить
+            if attempt == 2:
+                return 0, str(e).encode()
+            time.sleep(5 * (attempt + 1))
 
 
 def sh(*a):
