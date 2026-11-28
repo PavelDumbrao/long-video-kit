@@ -10,6 +10,7 @@ film.json (пути относительно папки film.json):
   "title": "Как я веду клиентов через ИИ-агента",      # чип темы сверху
   "voice": "voice/voice.wav", "words": "voice/words.json", "chapters": "voice/chapters.json",
   "scenes": "scenes.html",                               # графика всех глав (см. scenes/example.html)
+  "img_dir": "img",                                      # (по желанию) картинки сцен, в HTML: assets/img/имя.png
   "blocks": [
     {"avatar": "avatar/hook_final.mp4", "words": "avatar/hook_words.json"},   # первые ~10 с: лицо
     {"voice": [1, 3]},                                                       # главы 1..3 голосом + графика
@@ -49,6 +50,9 @@ def main(spec_path):
         shutil.rmtree(P)
     os.makedirs(A)
     fonts = prepare(P)
+    img = rel(sp.get("img_dir", "img"))  # картинки и скриншоты сцен: work/img → project/assets/img
+    if os.path.isdir(img):
+        shutil.copytree(img, os.path.join(A, "img"))
     tmp = os.path.join(P, "_tmp"); os.makedirs(tmp)
     VW = load_words(rel(sp["words"])) if sp.get("words") else []
     CHS = json.load(open(rel(sp["chapters"]), encoding="utf-8")) if sp.get("chapters") else []
@@ -110,7 +114,7 @@ def main(spec_path):
                            for k, (n, s, d) in enumerate(vids))
     faces_js = json.dumps([[round(s, 3), round(s + d, 3)] for _, s, d in vids])
     scenes = open(rel(sp["scenes"]), encoding="utf-8").read()
-    html_part, js_part = scenes.split("<!--JS-->") if "<!--JS-->" in scenes else (scenes, "")
+    html_part, js_part = scenes.split("<!--JS-->", 1) if "<!--JS-->" in scenes else (scenes, "")
     tpl = open(os.path.join(HERE, "tpl_long.html"), encoding="utf-8").read()
     repl = {"FONTS": fonts, "TOTAL": total, "VIDEOS": vid_html, "SCENES": html_part, "SCENES_JS": js_part,
             "W": json.dumps(W, ensure_ascii=False), "CH": json.dumps(CH, ensure_ascii=False), "FACES": faces_js,

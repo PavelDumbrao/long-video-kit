@@ -18,20 +18,23 @@ p.add_argument("--chunk-sec", type=float, default=30); p.add_argument("--fps", t
 p.add_argument("--repo", default=None); p.add_argument("--image", default="mcr.microsoft.com/playwright:v1.49.1-noble")
 p.add_argument("--flavor", default="cpu-upgrade"); p.add_argument("--timeout", type=int, default=2400)
 p.add_argument("--hyperframes", default=None, help="версия hyperframes (по умолчанию из templates/package.json)")
-p.add_argument("--only", default=None)
+p.add_argument("--only", default=None, help="перерендерить только эти куски (с --resume)")
+p.add_argument("--resume", default=None, help="id прошлого прогона (папка hf_<id> рядом с --out): перерендер кусков --only, остальные берутся из него")
 a = p.parse_args()
 tok = need("HF_TOKEN", "Токен Hugging Face с правом write: Settings → Access Tokens.")
 api = HfApi(token=tok)
 repo = a.repo or f"{api.whoami()['name']}/long-video-kit-renders"
 hfv = a.hyperframes or json.load(open(os.path.join(os.path.dirname(__file__), "..", "templates", "package.json")))["dependencies"]["hyperframes"].lstrip("^~")
-run_id = time.strftime("r%m%d%H%M%S"); W = os.path.join(os.path.dirname(os.path.abspath(a.out)), "hf_" + run_id); os.makedirs(W)
+run_id = a.resume or time.strftime("r%m%d%H%M%S"); W = os.path.join(os.path.dirname(os.path.abspath(a.out)), "hf_" + run_id); os.makedirs(W, exist_ok=True)
+if a.only and not a.resume:
+    sys.exit("--only работает вместе с --resume <id прошлого прогона> (id печатается в начале и есть в имени папки hf_<id>)")
 log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
 
 html = open(os.path.join(a.project, "index.html"), encoding="utf-8").read()
 D = float(re.search(r'data-duration="([0-9.]+)"', html).group(1))
 nfr = int(round(D * a.fps)); n = max(1, int(-(-D // a.chunk_sec)))
 bounds = [round(nfr * k / n) / a.fps for k in range(n + 1)]
-log(f"{D:.1f} с, {n} кусков по ~{a.chunk_sec:.0f} с, датасет {repo}")
+log(f"прогон {run_id}: {D:.1f} с, {n} кусков по ~{a.chunk_sec:.0f} с, датасет {repo}")
 
 api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
 bundle = os.path.join(W, "bundle.tar.gz")
@@ -74,7 +77,7 @@ while len(done) < len(todo):
     if time.time() - t0 > a.timeout + 900:
         sys.exit("общий таймаут")
 
-files = [hf_hub_download(repo, f"renders/{run_id}/chunk_{i:02d}.mp4", repo_type="dataset", local_dir=W, token=tok) for i in range(n)]
+files = [hf_hub_download(repo, f"renders/{run_id}/chunk_{i:02d}.mp4", repo_type="dataset", local_dir=W, token=tok, force_download=(str(i) in (a.only or "").split(","))) for i in range(n)]
 open(os.path.join(W, "list.txt"), "w").write("".join(f"file '{f}'\n" for f in files))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(W, "list.txt"), "-map", "0:v", "-c", "copy", os.path.join(W, "v.mp4")], check=True)
 ins, fl = [], []

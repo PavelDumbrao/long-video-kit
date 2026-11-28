@@ -7,6 +7,7 @@ spec.json:
  "tasks": {"hook": {"line": "Забанили Claude? Окей, сейчас расскажу, что делать.", "duration": 10, "mood": "serious, then calm"}}}
 Промпт собирается из шаблона ниже (line, mood); можно дать свой "prompt".
 Каждая задача отправляется РОВНО ОДИН РАЗ (журнал ledger.json рядом со spec): повторный запуск только докачивает.
+Упавшие (rejected/fail) при повторном запуске отправляются заново. Перегенерировать удачный клип: дай задаче новое имя.
 Результат: <папка spec>/results/<имя>.mp4. Цена ориентир: ~$0.5 за 10 с 1080p (смотри цену в кабинете kie.ai перед запуском).
 """
 import json, os, sys, time, mimetypes
@@ -37,7 +38,7 @@ def image_url():
         return img
     if "image_url" in L:
         return L["image_url"]
-    path = img if os.path.isabs(img) else os.path.join(os.getcwd(), img)
+    path = img if os.path.isabs(img) else os.path.join(D, img)  # относительно папки spec.json
     st, body = multipart("https://kieai.redpandaai.co/api/file-stream-upload", {"uploadPath": "long-video-kit", "fileName": os.path.basename(path)},
                          {"file": (os.path.basename(path), open(path, "rb").read(), mimetypes.guess_type(path)[0] or "image/jpeg")}, headers=H)
     r = json.loads(body or b"{}")
@@ -50,8 +51,8 @@ def image_url():
 
 ar = spec.get("aspect_ratio", "9:16")
 for name in only:
-    if name in L:
-        continue
+    if (L.get(name) or {}).get("state") in ("submitted", "success"):
+        continue  # уже отправлена: не платим второй раз (rejected/fail отправятся заново)
     t = spec["tasks"][name]
     prompt = t.get("prompt") or PROMPT.format(ar="vertical 9:16" if ar == "9:16" else "horizontal 16:9",
                                              mood=t.get("mood", "warm, friendly and confident"), line=t["line"])

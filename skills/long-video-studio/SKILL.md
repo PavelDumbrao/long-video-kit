@@ -11,7 +11,7 @@ KIT=<полный путь к папке long-video-kit>  ← агент впи�
 
 | | Без аватара | С аватаром |
 |---|---|---|
-| **Свой голос: запись** | человек читает сценарий → `stt.py` даёт слова → графика по словам | то же + аватар; реплики аватара переводятся в его голос через клон (`sts.py`) |
+| **Свой голос: запись** | человек читает сценарий → `stt.py` даёт слова → графика по словам | то же + аватар; для голоса аватара нужен клон (Instant Voice Clone из той же записи), `sts.py` в этот клон |
 | **Свой голос: клон** | `tts.py` голосом-клоном | `tts.py` + аватар, `sts.py` в тот же клон |
 | **Готовый голос ElevenLabs** | `tts.py` выбранным голосом | `tts.py` + аватар, `sts.py` в тот же голос |
 
@@ -20,13 +20,14 @@ KIT=<полный путь к папке long-video-kit>  ← агент впи�
 ## Конвейер (каждый шаг с проверкой)
 
 ### 1. Сценарий → `work/script.md`
-Читай `references/script.md`. Главы через строку `## Название главы`. Первая фраза цепляет (боль, вопрос, цифра). Темп речи ≈ 15 знаков в секунду: 4 минуты ≈ 3 300 знаков, 10 минут ≈ 8 500. Числа словами, английские названия так, как их надо произнести, если голос путает.
+Читай `references/script.md`. Главы через строку `## Название главы`. Первая фраза цепляет (боль, вопрос, цифра). Темп речи ≈ 15 знаков в секунду: 3 минуты ≈ 2 700 знаков, 5 минут ≈ 4 500, 10 минут ≈ 9 000. Числа словами, английские названия так, как их надо произнести, если голос путает.
 **Проверка:** показать человеку целиком, поправить, получить «ок».
 
 ### 2. Голос → `work/voice/` (`voice.wav`, `voice.mp3`, `words.json`, `chapters.json`)
 Читай `references/voice.md`.
+- Цена: около 1 символа тарифа ElevenLabs на знак текста (5 минут ≈ 4 500 символов). Скажи человеку, сколько уйдёт от его лимита, дождись «ок».
 - Клон или готовый голос: `python3 scripts/tts.py work/script.md --out work/voice` (каждая глава отдельным запросом, кэш в `parts/`; переозвучить одну главу: `--only 3`).
-- Своя запись: человек присылает wav/mp3 → `python3 scripts/stt.py rec.wav -o work/voice/words.json`, сам файл кладёшь как `work/voice/voice.wav`, главы размечаешь по словам в `chapters.json` (`[{"n":1,"title":"…","s":0,"e":95.2}, …]`).
+- Своя запись: человек присылает wav/mp3 → `python3 scripts/stt.py rec.wav -o work/voice/words.json`, сам файл кладёшь как `work/voice/voice.wav` (`ffmpeg -i rec.m4a -ar 48000 -ac 1 work/voice/voice.wav`) и делаешь копию для прослушивания `ffmpeg -i work/voice/voice.wav work/voice/voice.mp3`; главы размечаешь по словам в `chapters.json` (`[{"n":1,"title":"…","s":0,"e":95.2}, …]`).
 **Проверка:** человек слушает `voice.mp3`. Сверка текста: `python3 scripts/stt.py work/voice/voice.mp3 -o work/voice/check.json` и сравнить со сценарием (пропуски, оговорки, странные ударения). Брак переозвучить по главе. Дальше идти только с принятым голосом.
 
 ### 3. Аватар (если выбран) → `work/avatar/`
@@ -34,30 +35,32 @@ KIT=<полный путь к папке long-video-kit>  ← агент впи�
 1. `work/avatar/spec.json` (пример `examples/avatar_spec.example.json`), реплика до 18 слов на 10 секунд.
 2. Цена: ~0,5 $ за 10 с 1080p на kie.ai (проверь в кабинете). Скажи сумму, дождись «ок».
 3. `python3 scripts/kie_omni.py work/avatar/spec.json` → `work/avatar/results/<имя>.mp4`.
-4. Голос аватара в голос ролика: `python3 scripts/sts.py results/hook.mp4 -o work/avatar/hook_final.mp4` (весь клип целиком).
+4. Голос аватара в голос ролика: `python3 scripts/sts.py work/avatar/results/hook.mp4 -o work/avatar/hook_final.mp4` (весь клип целиком; расходует символы ElevenLabs, примерно как озвучка 10 секунд).
 5. Слова аватара: `python3 scripts/stt.py work/avatar/hook_final.mp4 -o work/avatar/hook_words.json`.
 **Проверка:** распознанный текст совпадает с репликой (Omni иногда пропускает или меняет слова); листы кадров `frames_05s.py` по клипу: первые 1-2 с бывает «голое фото» без движения (обрезать `ffmpeg -ss 1.5`), значок в углу, лишние руки. Брак перегенерировать только этот клип (новое имя в spec).
 
 ### 4. Графика по словам → `work/scenes.html`
 Читай `references/motion.md`. Пример: `templates/long/scenes/example.html`. Одна сцена на главу (или 2-3 на длинную главу), элементы появляются на слове, которое о них говорит: `pop("#id", at("слово"))`. Время только словами, никаких «ручных» секунд.
-**Проверка:** сборка (шаг 5) не падает с «нет слова …»; пробный рендер одной главы локально: `templates/node_modules/.bin/hyperframes render work/project --start 20 --end 30 -o work/try.mp4` + листы кадров.
+**Проверка:** после сборки (шаг 5) нет ошибки «нет слова …».
 
 ### 5. Сборка → `work/project/`
 `work/film.json` (пример в докстринге `templates/long/build_long.py`): блоки по порядку, например аватар-хук → главы 1-3 → аватар → главы 4-6 → аватар-призыв. Без аватара: только блоки `{"voice": [1, N]}`.
 `python3 templates/long/build_long.py work/film.json` → `work/project/index.html` и `work/film_words.json` (все слова во времени фильма). Затем `templates/node_modules/.bin/hyperframes lint work/project`.
-**Проверка:** lint 0 ошибок; в выводе длина, число блоков и глав совпадают с ожидаемыми.
+**Проверка:** lint 0 ошибок; в выводе длина, число блоков и глав совпадают с ожидаемыми. Пробный рендер одной главы локально: `templates/node_modules/.bin/hyperframes render work/project --start 20 --end 30 -o work/try.mp4` и листы кадров `frames_05s.py work/try.mp4 --out work/qa/try`.
 
 ### 6. Рендер → `work/raw.mp4`
-Читай `references/render.md`. Длиннее 1-2 минут: облако `python3 scripts/hf_render.py work/project --out work/raw.mp4` (куски по 30 с параллельно, центы). Нет облака: локально `templates/node_modules/.bin/hyperframes render work/project -o work/raw.mp4` (на слабом ноутбуке медленно, предупреди человека).
+Читай `references/render.md`. Длиннее 1-2 минут: облако `python3 scripts/hf_render.py work/project --out work/raw.mp4` (куски по 30 с параллельно, центы; скажи человеку, что запускаешь платный облачный рендер, дождись «ок»). Нет облака: локально `templates/node_modules/.bin/hyperframes render work/project -o work/raw.mp4` (на слабом ноутбуке медленно, предупреди человека).
 
 ### 7. Проверка кадрами 0,5 с
-`python3 scripts/frames_05s.py work/raw.mp4 --out work/qa --words work/film_words.json` и **посмотри каждый лист**. Чек-лист: `references/qa.md` (текст не обрезан и не меньше 40 px, графика совпадает со словами, нет пустых кадров на стыках, лицо не перекрыто, субтитры не налезают на карточки, нет длинных тире). Найденное исправь в сценах, пересобери, перерендери только нужные куски (`--only`).
+`python3 scripts/frames_05s.py work/raw.mp4 --out work/qa --words work/film_words.json` и **посмотри каждый лист**. Чек-лист: `references/qa.md` (текст не обрезан и не меньше 40 px, графика совпадает со словами, нет пустых кадров на стыках, лицо не перекрыто, субтитры не налезают на карточки, нет длинных тире). Найденное исправь в сценах, пересобери, перерендери только нужные куски (`hf_render.py … --resume <id прогона> --only 3,7`).
 
 ### 8. Финал → `work/final.mp4`
 `bash scripts/finish.sh work/raw.mp4 work/final.mp4`: −14 LUFS, без перекодирования видео, плюс лёгкая копия `final_phone.mp4`. Музыку не добавлять.
 
 ### 9. Обложка → `work/cover.png`
-Сделай HTML 1280×720 (крупно 3-5 слов боли или результата, лицо из кадра аватара или крупная иконка, контраст) и сними скриншотом через HyperFrames (`render --start 0 --end 0.04` и `ffmpeg -frames:v 1`) или любым браузером. Покажи 2 варианта, выбор за человеком.
+Крупно 2-4 слова боли или результата, лицо справа. Кадр лица: `ffmpeg -ss 3 -i work/avatar/hook_final.mp4 -frames:v 1 work/face.jpg` (или фото человека). Затем:
+`python3 templates/cover/make_cover.py --text "Забанили|Claude?" --sub "что делать" --face work/face.jpg --out work/cover_a.png`.
+Сделай 2 варианта текста, покажи, выбор за человеком.
 
 ### 10. Показать человеку
 Отдай `final.mp4` (или `final_phone.mp4`), обложку, листы кадров и список того, что проверил. Дальше: `shorts-from-long` и `content-hub-publish`.
@@ -71,4 +74,4 @@ KIT=<полный путь к папке long-video-kit>  ← агент впи�
 
 ## Файлы
 `scripts/`: `check_env.py`, `tts.py`, `stt.py`, `kie_omni.py`, `sts.py`, `frames_05s.py`, `finish.sh`, `hf_render.py` (+ `hf_chunk.py`).
-`templates/long/`: `build_long.py`, `tpl_long.html`, `scenes/example.html`. `templates/test_build.sh`: самопроверка без ключей.
+`templates/long/`: `build_long.py`, `tpl_long.html`, `scenes/example.html`. `templates/cover/make_cover.py`: обложка. `templates/test_build.sh`: самопроверка шаблона без ключей.

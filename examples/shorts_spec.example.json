@@ -8,6 +8,7 @@
   "end": 141.2,
   "offset": 0,
   "keep": [[0, 41], [55, 98]],
-  "intro": {"video": "../avatar/results_final/hook_ban.mp4", "audio": "../avatar/results_final/hook_ban.mp4", "words": "../avatar/hook_ban_words.json"},
-  "outro": {"video": "../avatar/results_final/cta.mp4", "audio": "../avatar/results_final/cta.mp4", "words": "../avatar/cta_words.json"}
+  "intro": {"video": "../avatar/hook_final.mp4", "audio": "../avatar/hook_final.mp4", "words": "../avatar/hook_words.json"},
+  "outro": {"video": "../avatar/cta_final.mp4", "audio": "../avatar/cta_final.mp4", "words": "../avatar/cta_words.json"},
+  "cta": {"title": "Напиши <span class=\"y\">«ИИ»</span><br>в комментариях", "sub": "пришлю гайды", "chip": "Подписывайся: только польза", "word": "ии", "chip_word": "подписывайся"}
 }

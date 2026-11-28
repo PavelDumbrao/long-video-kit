@@ -8,7 +8,10 @@ python3 templates/shorts/build_shorts.py work/shorts/s1/spec.json
   slug, topic (чип сверху, коротко), scenes (html-файл сцен, см. scenes/example_ban.html),
   src (длинный ролик или его звук), words (words.json длинного ролика [{w,s,e}]), start, end (секунды отрезка),
   offset (сдвиг звука относительно words, обычно 0), keep [[i0,i1], ...] (индексы слов внутри [start,end], которые ОСТАВИТЬ),
-  intro/outro: {"video": mp4 1080×1920 (звук игнорируется), "audio": wav/mp3 голоса, "words": json [{w,s,e}] этого голоса}.
+  intro/outro: {"video": mp4 1080×1920 (звук игнорируется), "audio": wav/mp3/mp4 с голосом, "words": json [{w,s,e}] этого голоса}.
+  cta (по желанию): {"title": "Напиши <span class=\"y\">«ИИ»</span><br>в комментариях", "sub": "пришлю гайды",
+       "chip": "Подписывайся: только польза", "word": "ии", "chip_word": "подписывайся"}
+       word: слово призыва, на котором карточка встряхивается; chip_word: слово, на котором появляется плашка.
 Печатает куски «первые слова … последние слова»: проверь, что фразы не обрезаны.
 """
 import json, math, os, re, shutil, subprocess, sys
@@ -127,12 +130,19 @@ def main(spec_path):
         cap_js.append({"id": "cg%d" % gi, "s": st, "e": round(en, 3), "w": [x[1] for x in gr]})
 
     scenes = open(sp["scenes"], encoding="utf-8").read()
-    html_part, js_part = scenes.split("<!--JS-->")
+    if "<!--JS-->" not in scenes:
+        sys.exit("В файле сцен нет строки <!--JS--> (HTML сверху, анимации снизу), см. scenes/example_ban.html")
+    html_part, js_part = scenes.split("<!--JS-->", 1)
     tpl = open(os.path.join(HERE, "tpl.html"), encoding="utf-8").read()
     repl = {"FONTS": fonts, "TOTAL": total, "SCENES": html_part, "SCENES_JS": js_part,
             "W": json.dumps(W, ensure_ascii=False), "HW": json.dumps(HW, ensure_ascii=False),
             "OW": json.dumps(OW, ensure_ascii=False), "CAPS": "\n".join(cap_html), "CAPS_JS": json.dumps(cap_js),
             "I": round(I, 3), "L0": L0, "LAST": LAST, "O0": O0, "OD": round(O, 3), "TOPIC": sp["topic"]}
+    cta = {"title": 'Напиши <span class="y">«ИИ»</span><br>в комментариях', "sub": "пришлю гайды",
+           "chip": "Подписывайся: только польза", "word": "ии", "chip_word": "подписывайся"}
+    cta.update(sp.get("cta") or {})
+    repl.update({"CTA_TITLE": cta["title"], "CTA_SUB": cta["sub"], "CTA_CHIP": cta["chip"],
+                 "CTA_WORD": norm(cta["word"]), "CTA_CHIP_WORD": norm(cta["chip_word"])})
     for k, v in repl.items():
         tpl = tpl.replace("@@" + k + "@@", str(v))
     left = re.findall(r"@@[A-Z_0-9]+@@", tpl)

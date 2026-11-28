@@ -48,7 +48,7 @@ html,body{margin:0;padding:0;background:#111216}
   @@SCENES@@
   <div id="topic">@@TOPIC@@</div>
   @@CAPS@@
-  <div id="cta"><div class="card yb pop" id="cta1" style="text-align:center;padding:36px 40px;background:rgba(17,18,22,.88)"><div class="mid" style="font-size:66px">Напиши <span class="y">«ИИ»</span><br>в комментариях</div><div class="txt" style="margin-top:14px">пришлю гайды</div></div><div class="pop" id="cta2"><span class="chip y" style="font-size:48px">Подписывайся: только польза</span></div></div>
+  <div id="cta"><div class="card yb pop" id="cta1" style="text-align:center;padding:36px 40px;background:rgba(17,18,22,.88)"><div class="mid" style="font-size:66px">@@CTA_TITLE@@</div><div class="txt" style="margin-top:14px">@@CTA_SUB@@</div></div><div class="pop" id="cta2"><span class="chip y" style="font-size:48px">@@CTA_CHIP@@</span></div></div>
   <audio id="vo" class="clip" src="assets/voice.m4a" data-start="0" data-duration="@@TOTAL@@" data-track-index="2" data-volume="1"></audio>
 </div>
 <script>
@@ -79,8 +79,8 @@ CAPS.forEach((c) => {
 // призыв на аутро
 tl.set("#cta", { opacity: 0 }, 0); tl.set("#cta", { opacity: 1 }, O0);
 const oatSafe = (n, d) => { try { return oat(n); } catch (e) { return d; } };
-pop("#cta1", O0 + 0.15, { y: 60 }); shake("#cta1", oatSafe("ии", O0 + 1.5) + 0.05);
-pop("#cta2", oatSafe("подписывайся", O0 + 3.5));
+pop("#cta1", O0 + 0.15, { y: 60 }); shake("#cta1", oatSafe("@@CTA_WORD@@", O0 + 1.5) + 0.05);
+pop("#cta2", oatSafe("@@CTA_CHIP_WORD@@", O0 + 3.5));
 @@SCENES_JS@@
 tl.set({}, {}, TOTAL);
 window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
